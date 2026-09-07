@@ -15,7 +15,7 @@ const { Blog } = require('./models')
 
 app.use(
     cors({
-        origin: 'https://blowupthenoobs.dev',
+        origin: ['https://blowupthenoobs.dev'], //get rid of brackets and localhost part when done editing
         methods: ['GET', 'POST', 'PATCH', 'DELETE'],
         credentials: true
     })
@@ -323,6 +323,16 @@ app.get("/get-blogs", async (req, res) => {
 })
 
 app.get("/get-recent-blog", async (req, res) => {
+    try {
+        const blogs = await Blog.findOne({where: {blogType: "blog"}}, {order:[["createdAt", "DESC"]]})
+        res.send(blogs);
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("error with getting blogs");
+    }
+})
+
+app.get("/get-featured-blog", async (req, res) => { //temp a dupe of the above, as that's the functionality I want it to have for now...
     try {
         const blogs = await Blog.findOne({where: {blogType: "blog"}}, {order:[["createdAt", "DESC"]]})
         res.send(blogs);
