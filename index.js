@@ -15,7 +15,7 @@ const { Blog } = require('./models')
 
 app.use(
     cors({
-        origin: ['https://blowupthenoobs.dev'], //get rid of brackets and localhost part when done editing
+        origin: ['https://blowupthenoobs.dev', "http://localhost:5173"], //get rid of brackets and localhost part when done editing
         methods: ['GET', 'POST', 'PATCH', 'DELETE'],
         credentials: true
     })
@@ -309,6 +309,22 @@ app.post("/check-perms-for-route", async (req, res) => {
         res.send("bump");
     }
 })
+
+async function checkPermsForFunction(userToken, associatedPermission) {
+    try {
+        const user = await GetUserWithToken(userToken);
+        if(user == null)
+            return;
+        const permission = await PrerequisiteCode.findOne({where: {code: associatedPermission}});
+        const hasPermission = await permission.hasUser(user);
+        if(hasPermission)
+            return true;
+        else
+            return false;
+    } catch (error) {
+        console.log(error);
+    }
+}
 //#endregion SecretMachine
 
 //#region Blogging
@@ -344,11 +360,31 @@ app.get("/get-featured-blog", async (req, res) => { //temp a dupe of the above, 
 
 app.post("/get-blog", async (req, res) => {
     try {
-        const blog = await Blog.findOne({where: {title: req.body.article}});
-        res.send(blog);
+        const blog = await Blog.findOne({where: {title: req.body.article, blogType: "blog"}});
+
+        if(blog != null)
+            res.send(blog);
+        else
+            return;
     } catch (error) {
         console.log("Error sending blog: ", error);
         res.status(500).send("error sending blog");
+    }
+})
+
+
+
+app.post("/get-drafts", async (req, res) => {
+    try {
+        const blogs = await Blog.findAll({where: {blogType: "draft"}}, {order:[["createdAt", "DESC"]]})
+        const hasAdminPerms = checkPermsForFunction(req.body.userId, "admin");
+        if(hasAdminPerms)
+            res.send(blogs);
+        else
+            return;
+    } catch (error) {
+        console.log(error);
+        res.status(500).send("error with getting blogs");
     }
 })
 
@@ -360,7 +396,31 @@ app.post("/post-blog", async (req, res) => {
             blogType: req.body.blogType
         })
 
-        res.send("/" + blog.title);
+        if(blog.blogType !== "draft")
+            res.send("/" + blog.title);
+        else
+            res.send(blog.id);
+    } catch (error) {
+        console.log("error creating blog: ", error);
+        res.status(500).send("error creating blog")
+    }
+})
+
+app.patch("/update-blog", async (req, res) => {
+    try {
+        const blog = await Blog.findByPk(req.params.id);
+        const orignalBlogType = blog.blogType; // to eventually make system for logging time posted
+
+        blog.update({
+            title: req.body.title,
+            content: req.body.content,
+            blogType: req.body.blogType
+        })
+
+        if(blog.blogType !== "draft")
+            res.send("/" + blog.title);
+        else
+            res.send(blog.id);
     } catch (error) {
         console.log("error creating blog: ", error);
         res.status(500).send("error creating blog")
