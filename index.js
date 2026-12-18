@@ -15,7 +15,7 @@ const { Blog } = require('./models')
 
 app.use(
     cors({
-        origin: ['https://blowupthenoobs.dev', "http://localhost:5173"], //get rid of brackets and localhost part when done editing
+        origin: ['https://blowupthenoobs.dev'], //get rid of brackets and localhost part when done editing
         methods: ['GET', 'POST', 'PATCH', 'DELETE'],
         credentials: true
     })
@@ -408,9 +408,10 @@ app.post("/post-blog", async (req, res) => {
 
 app.patch("/update-blog", async (req, res) => {
     try {
-        const blog = await Blog.findByPk(req.params.id);
-        const orignalBlogType = blog.blogType; // to eventually make system for logging time posted
-
+        console.log("Updating a blog")
+        const blog = await Blog.findByPk(req.body.id);
+        const originalBlogType = blog.blogType; // to eventually make system for logging time posted
+        console.log(originalBlogType);
         blog.update({
             title: req.body.title,
             content: req.body.content,
