@@ -22,7 +22,7 @@ app.use(
 )
 
 app.use(express.json())
-
+// db.sequelize.sync({alter: true}); //Use this to alter tables
 
 //#region ManualShenanigans
 app.get("/secreting", async (req, res) => {
@@ -396,6 +396,10 @@ app.post("/post-blog", async (req, res) => {
             blogType: req.body.blogType
         })
 
+
+        if(originalBlogType !== "blog")
+            blog.update({originalPostDate: Date.now});
+
         if(blog.blogType !== "draft")
             res.send("/" + blog.title);
         else
@@ -417,6 +421,11 @@ app.patch("/update-blog", async (req, res) => {
             content: req.body.content,
             blogType: req.body.blogType
         })
+
+        if(originalBlogType === "blog")
+            blog.update({originalPostDate: Date.now});
+        else
+            blog.update({mostRecentUpdate: Date.now});
 
         if(blog.blogType !== "draft")
             res.send("/" + blog.title);
