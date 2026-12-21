@@ -403,7 +403,7 @@ app.post("/post-blog", async (req, res) => {
         if(blog.blogType !== "draft")
             res.send("/" + blog.title);
         else
-            res.send(blog.id);
+            res.send(blog);
     } catch (error) {
         console.log("error creating blog: ", error);
         res.status(500).send("error creating blog")
