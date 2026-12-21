@@ -396,9 +396,9 @@ app.post("/post-blog", async (req, res) => {
             blogType: req.body.blogType
         })
 
-
-        if(originalBlogType !== "blog")
-            blog.update({originalPostDate: Date.now});
+        console.log(Date.now());
+        if(blog.blogType !== "draft")
+            blog.update({originalPostDate: Date.now()});
 
         if(blog.blogType !== "draft")
             res.send("/" + blog.title);
@@ -422,10 +422,10 @@ app.patch("/update-blog", async (req, res) => {
             blogType: req.body.blogType
         })
 
-        if(originalBlogType === "blog")
-            blog.update({originalPostDate: Date.now});
+        if(originalBlogType === "draft")
+            blog.update({originalPostDate: Date.now()});
         else
-            blog.update({mostRecentUpdate: Date.now});
+            blog.update({mostRecentUpdate: Date.now()});
 
         if(blog.blogType !== "draft")
             res.send("/" + blog.title);
