@@ -360,7 +360,7 @@ app.get("/get-featured-blog", async (req, res) => { //temp a dupe of the above, 
 
 app.post("/get-blog", async (req, res) => {
     try {
-        const blog = await Blog.findOne({where: {title: req.body.article, blogType: "blog"}});
+        const blog = await Blog.findOne({where: {title: req.body.article.replace(/-/g, " "), blogType: "blog"}});
 
         if(blog != null)
             res.send(blog);
